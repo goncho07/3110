@@ -1,0 +1,98 @@
+import React, { useState, useEffect } from 'react';
+import { NavLink } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useUIStore } from '@/store/uiStore';
+import * as api from '@/services/api';
+import { NavItem } from '@/types';
+
+const TeacherSidebar: React.FC = () => {
+  const { isSidebarCollapsed, isSidebarOpen } = useUIStore();
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+  const [navItems, setNavItems] = useState<NavItem[]>([]);
+
+  useEffect(() => {
+    api.getTeacherNavItems().then(setNavItems);
+  }, []);
+
+  const linkClasses =
+    'flex items-center px-6 py-4 text-lg text-[var(--color-text-secondary)] rounded-[var(--radius-md)] hover:bg-[var(--color-primary-light)] transition-all duration-200 group relative font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--color-primary)]';
+  const activeLinkClasses = 'bg-[var(--color-primary-light)] text-[var(--color-primary-text)]';
+  const logoUrl = '/assets/images/teacher-logo.png';
+  
+  const isDesktopCollapsed = isSidebarCollapsed && !isSidebarOpen;
+
+  return (
+    <aside
+      className={`fixed lg:relative top-0 left-0 h-full bg-[var(--color-surface)] border-r border-[var(--color-border)] flex flex-col z-50 transition-transform duration-300 ease-in-out
+      w-80 lg:w-auto
+      -translate-x-full lg:translate-x-0
+      ${isSidebarOpen ? 'translate-x-0' : ''}
+      ${isDesktopCollapsed ? 'lg:w-32' : 'lg:w-80'}
+      `}
+    >
+      <div className={`flex items-center justify-center h-16 sm:h-20 border-b border-[var(--color-border)] shrink-0 px-4`}>
+        <img
+          src={logoUrl}
+          alt="Logo del Colegio"
+          className={`transition-all duration-300 ${isDesktopCollapsed ? 'h-14 w-14' : 'h-12 w-12'}`}
+        />
+        <AnimatePresence>
+          {!isDesktopCollapsed && (
+            <motion.h1
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.2, delay: 0.1 }}
+              className="ml-4 text-2xl font-bold text-[var(--color-text-primary)] leading-tight lg:block"
+            >
+              Portal Docente
+            </motion.h1>
+          )}
+        </AnimatePresence>
+      </div>
+      <nav className="flex-1 p-4 overflow-y-auto">
+        <ul className="space-y-1">
+          {navItems.map((item) => (
+            <li key={item.to} onMouseEnter={() => setHoveredItem(item.to)} onMouseLeave={() => setHoveredItem(null)}>
+              <NavLink
+                to={item.to}
+                className={({ isActive }) => `${linkClasses} ${isActive ? activeLinkClasses : ''}`}
+              >
+                <item.icon
+                  className={`h-8 w-8 shrink-0 transition-all ${isDesktopCollapsed ? 'mx-auto' : 'mr-5'}`}
+                />
+                <AnimatePresence>
+                  {!isDesktopCollapsed && (
+                    <motion.span
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -10 }}
+                      transition={{ duration: 0.2 }}
+                      className="lg:block"
+                    >
+                      {item.text}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+                <AnimatePresence>
+                  {isDesktopCollapsed && hoveredItem === item.to && (
+                    <motion.div
+                      initial={{ opacity: 0, x: 10, scale: 0.9 }}
+                      animate={{ opacity: 1, x: 0, scale: 1 }}
+                      exit={{ opacity: 0, x: 10, scale: 0.9 }}
+                      className="absolute left-full ml-3 px-3 py-1.5 bg-slate-800 text-white text-sm font-semibold rounded-md shadow-lg whitespace-nowrap z-50"
+                    >
+                      {item.text}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+  );
+};
+
+export default TeacherSidebar;
