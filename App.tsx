@@ -1,42 +1,70 @@
+// React and Router imports
 import React, { useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+
+// Layout component
 import Layout from './components/layout/Layout';
+
+// Store imports
+import { useAuthStore } from './store/authStore';
+import { useUIStore } from './store/uiStore';
+import { useSettingsStore } from './store/settingsStore';
+
+// UI components
+import ToastProvider from './ui/ToastProvider';
+
+// Icons
+import { BookOpen, BookCheck as BookCheckTeacher, ClipboardList, Calendar } from 'lucide-react';
+
+// Pages - Authentication
+import LoginPage from './pages/LoginPage';
+
+// Pages - Shared
+import ProfilePage from './pages/ProfilePage';
+import UserSettingsPage from './pages/UserSettingsPage';
+import AsistenciaPage from './pages/AsistenciaPage';
+import QRScannerPage from './pages/QRScannerPage';
+import ComunicacionesPage from './pages/ComunicacionesPage';
+import ReportesPage from './pages/ReportesPage';
+import CalendarPage from './pages/CalendarPage';
+
+// Pages - Director specific
 import Dashboard from './pages/Dashboard';
 import UsersPage from './pages/UsersPage';
 import MatriculaPage from './pages/MatriculaPage';
 import AcademicoPage from './pages/AcademicoPage';
-import PlaceholderPage from './pages/PlaceholderPage';
-import { BookOpen, BookCheck as BookCheckTeacher, ClipboardList, Calendar } from 'lucide-react';
-import ComunicacionesPage from './pages/ComunicacionesPage';
-import ReportesPage from './pages/ReportesPage';
-import RecursosPage from './pages/RecursosPage';
-import AdminFinanzasPage from './pages/AdminFinanzasPage';
-import AyudaPage from './pages/AyudaPage';
-import QRScannerPage from './pages/QRScannerPage';
-import LoginPage from './pages/LoginPage';
-import { useAuthStore } from './store/authStore';
-import { useUIStore } from './store/uiStore';
-import { useSettingsStore } from './store/settingsStore';
 import AvanceDocentesPage from './pages/AvanceDocentesPage';
 import MonitoreoCursosPage from './pages/MonitoreoCursosPage';
 import MonitoreoEstudiantesPage from './pages/MonitoreoEstudiantesPage';
 import ActasCertificadosPage from './pages/ActasCertificadosPage';
 import ReportesAcademicosPage from './pages/ReportesAcademicosPage';
 import ConfiguracionAcademicaPage from './pages/ConfiguracionAcademicaPage';
-import TeacherDashboard from './pages/TeacherDashboard';
-import ConvivenciaPage from './pages/ConvivenciaPage';
+import DocenteDetallePage from './pages/DocenteDetallePage';
+import RecursosPage from './pages/RecursosPage';
+import AdminFinanzasPage from './pages/AdminFinanzasPage';
 import SettingsPage from './pages/SettingsPage';
 import RolesPage from './pages/RolesPage';
 import ActivityLogPage from './pages/ActivityLogPage';
-import CalendarPage from './pages/CalendarPage';
-import ToastProvider from './ui/ToastProvider';
-import AsistenciaPage from './pages/AsistenciaPage';
-import ProfilePage from './pages/ProfilePage';
-import UserSettingsPage from './pages/UserSettingsPage';
 import InstitutionalParamsPage from './pages/InstitutionalParamsPage';
-import DocenteDetallePage from './pages/DocenteDetallePage';
+import AyudaPage from './pages/AyudaPage';
+import ConvivenciaPage from './pages/ConvivenciaPage';
 
-const DirectorRoutes = () => (
+// Pages - Teacher specific
+import TeacherDashboard from './pages/TeacherDashboard';
+import PlaceholderPage from './pages/PlaceholderPage';
+
+// Types
+interface FontMap {
+  [key: string]: string;
+}
+
+type ThemeType = 'light' | 'dark';
+
+/**
+ * DirectorRoutes component
+ * Defines all routes available for users with 'director' role
+ */
+const DirectorRoutes: React.FC = () => (
   <Layout>
     <Routes>
       <Route path="/" element={<Dashboard />} />
@@ -70,31 +98,77 @@ const DirectorRoutes = () => (
   </Layout>
 );
 
-const TeacherRoutes = () => (
+/**
+ * TeacherRoutes component
+ * Defines all routes available for users with 'teacher' role
+ */
+const TeacherRoutes: React.FC = () => (
   <Layout>
     <Routes>
       <Route path="/" element={<TeacherDashboard />} />
-      <Route path="/mis-cursos" element={<PlaceholderPage title="Mis Cursos" description="Visualice sus cursos asignados, listas de estudiantes y plan de estudios." icon={BookOpen} />} />
+      <Route
+        path="/mis-cursos"
+        element={
+          <PlaceholderPage
+            title="Mis Cursos"
+            description="Visualice sus cursos asignados, listas de estudiantes y plan de estudios."
+            icon={BookOpen}
+          />
+        }
+      />
       <Route path="/asistencia" element={<AsistenciaPage />} />
       <Route path="/asistencia/scan" element={<QRScannerPage />} />
-      <Route path="/calificaciones" element={<PlaceholderPage title="Calificaciones" description="Registre y gestione las calificaciones de sus estudiantes." icon={BookCheckTeacher} />} />
-      <Route path="/tareas" element={<PlaceholderPage title="Tareas" description="Cree, asigne y califique tareas para sus cursos." icon={ClipboardList} />} />
+      <Route
+        path="/calificaciones"
+        element={
+          <PlaceholderPage
+            title="Calificaciones"
+            description="Registre y gestione las calificaciones de sus estudiantes."
+            icon={BookCheckTeacher}
+          />
+        }
+      />
+      <Route
+        path="/tareas"
+        element={
+          <PlaceholderPage
+            title="Tareas"
+            description="Cree, asigne y califique tareas para sus cursos."
+            icon={ClipboardList}
+          />
+        }
+      />
       <Route path="/comunicaciones" element={<ComunicacionesPage />} />
-      <Route path="/horario" element={<PlaceholderPage title="Horario" description="Consulte su horario de clases y disponibilidad." icon={Calendar} />} />
+      <Route
+        path="/horario"
+        element={
+          <PlaceholderPage
+            title="Horario"
+            description="Consulte su horario de clases y disponibilidad."
+            icon={Calendar}
+          />
+        }
+      />
       <Route path="/reportes" element={<ReportesPage />} />
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
   </Layout>
 );
 
+/**
+ * Main App component
+ * Handles authentication, theme management, and font preferences
+ */
 const App: React.FC = () => {
   const { isAuthenticated, user } = useAuthStore();
   const { setTheme } = useUIStore();
   const { uiFontFamily } = useSettingsStore();
 
+  // Theme initialization
   useEffect(() => {
-    const storedTheme = localStorage.getItem('theme');
+    const storedTheme = localStorage.getItem('theme') as ThemeType | null;
     const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    
     if (storedTheme === 'dark' || (!storedTheme && systemPrefersDark)) {
       setTheme('dark');
     } else {
@@ -102,21 +176,24 @@ const App: React.FC = () => {
     }
   }, [setTheme]);
 
+  // Font family management
   useEffect(() => {
-    const fontMap: { [key: string]: string } = {
-        'System Default': "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol'",
-        'Poppins': "'Poppins', sans-serif",
-        'Inter': "'Inter', sans-serif",
-        'Roboto': "'Roboto', sans-serif",
-        'Nunito Sans': "'Nunito Sans', sans-serif",
+    const fontMap: FontMap = {
+      'System Default': "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol'",
+      'Poppins': "'Poppins', sans-serif",
+      'Inter': "'Inter', sans-serif",
+      'Roboto': "'Roboto', sans-serif",
+      'Nunito Sans': "'Nunito Sans', sans-serif",
     };
+
     const fontFamily = fontMap[uiFontFamily] || fontMap['Poppins'];
     document.documentElement.style.setProperty('--font-family', fontFamily);
     document.body.dataset.font = uiFontFamily;
   }, [uiFontFamily]);
 
+  // Route determination based on authentication and role
+  let appContent: JSX.Element;
 
-  let appContent;
   if (!isAuthenticated) {
     appContent = (
       <Routes>
